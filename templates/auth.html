@@ -1,0 +1,284 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% if mode == "signup" %}Create Account{% else %}Login{% endif %} | JobTrack</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+            background: linear-gradient(135deg, #10172a, #172554, #312e81);
+            color: #fff;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 420px;
+            padding: 38px;
+            border: 1px solid rgba(255,255,255,.15);
+            border-radius: 18px;
+            background: rgba(255,255,255,.08);
+            box-shadow: 0 20px 60px rgba(0,0,0,.3);
+            backdrop-filter: blur(15px);
+        }
+
+        .brand {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .brand-icon {
+            width: 55px;
+            height: 55px;
+            margin: 0 auto 12px;
+            display: grid;
+            place-items: center;
+            border-radius: 15px;
+            background: #6366f1;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .brand h1 {
+            font-size: 27px;
+            margin-bottom: 7px;
+        }
+
+        .brand p {
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .form-group {
+            margin-bottom: 19px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-size: 14px;
+            color: #e2e8f0;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px 14px;
+            border: 1px solid rgba(255,255,255,.2);
+            border-radius: 9px;
+            outline: none;
+            background: rgba(15,23,42,.7);
+            color: white;
+            font-size: 15px;
+        }
+
+        input:focus {
+            border-color: #818cf8;
+            box-shadow: 0 0 0 3px rgba(99,102,241,.2);
+        }
+
+        input::placeholder {
+            color: #94a3b8;
+        }
+
+        .submit-btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 9px;
+            background: #6366f1;
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: .2s;
+        }
+
+        .submit-btn:hover {
+            background: #4f46e5;
+            transform: translateY(-1px);
+        }
+
+        .switch-link {
+            margin-top: 23px;
+            text-align: center;
+            color: #cbd5e1;
+            font-size: 14px;
+        }
+
+        .switch-link a {
+            color: #a5b4fc;
+            text-decoration: none;
+            font-weight: bold;
+        }
+
+        .switch-link a:hover {
+            text-decoration: underline;
+        }
+
+        .message {
+            padding: 11px;
+            margin-bottom: 18px;
+            border-radius: 8px;
+            font-size: 13px;
+            line-height: 1.5;
+        }
+
+        .error {
+            background: rgba(239,68,68,.15);
+            border: 1px solid rgba(239,68,68,.4);
+            color: #fecaca;
+        }
+
+        .success {
+            background: rgba(34,197,94,.15);
+            border: 1px solid rgba(34,197,94,.4);
+            color: #bbf7d0;
+        }
+
+        .hint {
+            margin-top: 7px;
+            color: #94a3b8;
+            font-size: 12px;
+            line-height: 1.5;
+        }
+
+        @media(max-width: 480px) {
+            .auth-container {
+                padding: 27px 22px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="auth-container">
+
+    <div class="brand">
+        <div class="brand-icon">J</div>
+
+        <h1>JobTrack</h1>
+
+        <p>
+            {% if mode == "signup" %}
+                Create your account and track your career.
+            {% else %}
+                Welcome back. Login to continue.
+            {% endif %}
+        </p>
+    </div>
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+            <div class="message {{ category }}">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endwith %}
+
+    <form method="POST">
+
+        <input
+            type="hidden"
+            name="csrf_token"
+            value="{{ csrf_token() }}"
+        >
+
+        <div class="form-group">
+            <label for="username">Username</label>
+
+            <input
+                type="text"
+                id="username"
+                name="username"
+                placeholder="Choose a unique username"
+                value="{{ username }}"
+                minlength="3"
+                maxlength="30"
+                pattern="[A-Za-z0-9_.-]{3,30}"
+                autocomplete="username"
+                required
+                autofocus
+            >
+
+            {% if mode == "signup" %}
+                <p class="hint">
+                    3-30 characters. Letters, numbers, dot,
+                    underscore and hyphen only. Case-sensitive.
+                </p>
+            {% endif %}
+        </div>
+
+        <div class="form-group">
+            <label for="password">Password</label>
+
+            <input
+                type="password"
+                id="password"
+                name="password"
+                placeholder="Enter your password"
+                {% if mode == "signup" %}minlength="10"{% endif %}
+                autocomplete="{% if mode == 'signup' %}new-password{% else %}current-password{% endif %}"
+                required
+            >
+
+            {% if mode == "signup" %}
+                <p class="hint">
+                    Password must contain at least 10 characters.
+                </p>
+            {% endif %}
+        </div>
+
+        {% if mode == "signup" %}
+            <div class="form-group">
+                <label for="confirm_password">Confirm Password</label>
+
+                <input
+                    type="password"
+                    id="confirm_password"
+                    name="confirm_password"
+                    placeholder="Enter password again"
+                    minlength="10"
+                    autocomplete="new-password"
+                    required
+                >
+            </div>
+        {% endif %}
+
+        <button type="submit" class="submit-btn">
+            {% if mode == "signup" %}
+                Create Account
+            {% else %}
+                Login
+            {% endif %}
+        </button>
+
+    </form>
+
+    <div class="switch-link">
+        {% if mode == "signup" %}
+            Already have an account?
+            <a href="{{ url_for('login') }}">Login</a>
+        {% else %}
+            Don't have an account?
+            <a href="{{ url_for('signup') }}">Sign Up</a>
+        {% endif %}
+    </div>
+
+</div>
+
+</body>
+</html>

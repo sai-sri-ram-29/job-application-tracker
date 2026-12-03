@@ -1,0 +1,282 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="csrf-token" content="{{ csrf_token() }}">
+    <title>JobTrack | Application Manager</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/design.css') }}">
+</head>
+<body>
+
+<div class="app-container">
+
+    <aside class="sidebar">
+        <div class="brand">
+            <div class="brand-icon">J</div>
+            <div>
+                <h2>JobTrack</h2>
+                <small>Career Dashboard</small>
+            </div>
+        </div>
+
+        <nav>
+            <a href="#" class="nav-link active">▦ Dashboard</a>
+            <a href="#applications" class="nav-link">▤ Applications</a>
+            <a href="#interviews" class="nav-link">◷ Interviews</a>
+        </nav>
+
+        <div class="sidebar-bottom">
+            <div class="profile-avatar">
+                {{ username[0]|upper }}
+            </div>
+
+            <div class="profile-details">
+                <strong>{{ username }}</strong>
+                <small>Job Seeker</small>
+
+                <form action="{{ url_for('logout') }}" method="POST">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                    <button type="submit" class="logout-btn">Logout</button>
+                </form>
+            </div>
+        </div>
+    </aside>
+
+    <main class="main-content">
+
+        <header class="topbar">
+            <div>
+                <h1>Dashboard</h1>
+                <p>Welcome back, {{ username }}. Track your job search journey.</p>
+            </div>
+
+            <div class="top-actions">
+                <a class="export-btn" href="/api/export/csv">↓ Export CSV</a>
+                <button class="primary-btn" id="addJobTop">+ Add Application</button>
+            </div>
+        </header>
+
+        <section class="welcome-panel">
+            <div>
+                <span class="welcome-label">CAREER OVERVIEW</span>
+                <h2>Your next opportunity starts here.</h2>
+                <p>Stay organized and keep moving towards your career goals.</p>
+            </div>
+            <div class="welcome-symbol">✦</div>
+        </section>
+
+        <section class="stats-grid">
+            <div class="stat-card">
+                <span>Total Applications</span>
+                <h2 id="totalCount">0</h2>
+                <small>All applications</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Applied</span>
+                <h2 id="appliedCount">0</h2>
+                <small>Applications submitted</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Interviews</span>
+                <h2 id="interviewCount">0</h2>
+                <small>Interview stage</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Offers</span>
+                <h2 id="offerCount">0</h2>
+                <small>Offers received</small>
+            </div>
+
+            <div class="stat-card">
+                <span>Rejected</span>
+                <h2 id="rejectedCount">0</h2>
+                <small>Unsuccessful applications</small>
+            </div>
+        </section>
+
+        <section class="content-card" id="applications">
+
+            <div class="section-heading">
+                <div>
+                    <h2>Job Applications</h2>
+                    <p>Manage and monitor your applications.</p>
+                </div>
+                <button class="primary-btn" id="addJobButton">+ Add Job</button>
+            </div>
+
+            <div class="filters">
+                <input type="search" id="searchInput" placeholder="Search company or role...">
+
+                <select id="statusFilter">
+                    <option value="">All Statuses</option>
+                    <option>Applied</option>
+                    <option>Shortlisted</option>
+                    <option>Interview</option>
+                    <option>Offer</option>
+                    <option>Rejected</option>
+                </select>
+
+                <select id="workModeFilter">
+                    <option value="">All Work Modes</option>
+                    <option>Remote</option>
+                    <option>Hybrid</option>
+                    <option>On-site</option>
+                </select>
+            </div>
+
+            <div class="table-wrapper">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>COMPANY / ROLE</th>
+                            <th>LOCATION</th>
+                            <th>WORK MODE</th>
+                            <th>APPLIED DATE</th>
+                            <th>STATUS</th>
+                            <th>ACTIONS</th>
+                        </tr>
+                    </thead>
+                    <tbody id="jobsTable">
+                        <tr>
+                            <td colspan="6" class="empty-state">Loading applications...</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <section class="content-card interview-section" id="interviews">
+            <div class="section-heading">
+                <div>
+                    <h2>Upcoming Interviews</h2>
+                    <p>Your scheduled interview dates.</p>
+                </div>
+            </div>
+
+            <div id="interviewList" class="interview-list">
+                <p class="empty-state">No upcoming interviews.</p>
+            </div>
+        </section>
+
+    </main>
+</div>
+
+<!-- ADD / EDIT JOB MODAL -->
+
+<div class="modal-overlay" id="jobModal">
+    <div class="modal">
+
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTitle">Add Application</h2>
+                <p>Enter your job application details.</p>
+            </div>
+            <button class="close-btn" id="closeModal">×</button>
+        </div>
+
+        <form id="jobForm">
+
+            <div class="form-grid">
+
+                <div class="form-group">
+                    <label>Company Name *</label>
+                    <input type="text" id="company" required placeholder="Company name">
+                </div>
+
+                <div class="form-group">
+                    <label>Job Role *</label>
+                    <input type="text" id="role" required placeholder="Python Developer">
+                </div>
+
+                <div class="form-group">
+                    <label>Location</label>
+                    <input type="text" id="location" placeholder="Hyderabad">
+                </div>
+
+                <div class="form-group">
+                    <label>Work Mode</label>
+                    <select id="work_mode">
+                        <option>Remote</option>
+                        <option>Hybrid</option>
+                        <option>On-site</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Job Type</label>
+                    <input type="text" id="job_type" placeholder="Internship / Full-time">
+                </div>
+
+                <div class="form-group">
+                    <label>Salary / Stipend</label>
+                    <input type="text" id="salary" placeholder="₹15,000/month">
+                </div>
+
+                <div class="form-group">
+                    <label>Application Date</label>
+                    <input type="date" id="application_date">
+                </div>
+
+                <div class="form-group">
+                    <label>Follow-up Deadline</label>
+                    <input type="date" id="deadline">
+                </div>
+
+                <div class="form-group">
+                    <label>Status</label>
+                    <select id="status">
+                        <option>Applied</option>
+                        <option>Shortlisted</option>
+                        <option>Interview</option>
+                        <option>Offer</option>
+                        <option>Rejected</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label>Interview Date</label>
+                    <input type="date" id="interview_date">
+                </div>
+
+                <div class="form-group">
+                    <label>Job Link</label>
+                    <input type="url" id="job_link" placeholder="https://...">
+                </div>
+
+                <div class="form-group">
+                    <label>Contact Person</label>
+                    <input type="text" id="contact_person" placeholder="HR name">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Contact Email</label>
+                    <input type="email" id="contact_email" placeholder="hr@example.com">
+                </div>
+
+                <div class="form-group full-width">
+                    <label>Notes</label>
+                    <textarea id="notes" rows="3" placeholder="Add your notes..."></textarea>
+                </div>
+
+            </div>
+
+            <div class="modal-actions">
+                <button type="button" class="cancel-btn" id="cancelModal">Cancel</button>
+                <button type="submit" class="primary-btn" id="saveJobButton">Save Application</button>
+            </div>
+
+        </form>
+    </div>
+</div>
+
+<div id="toast" class="toast"></div>
+
+<script src="{{ url_for('static', filename='js/working.js') }}"></script>
+
+</body>
+</html>
